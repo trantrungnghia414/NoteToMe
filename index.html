@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NoteToMe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side">
+ <div class="logo"><i>N</i><span>NoteToMe</span></div>
+ <div id="nav"></div>
+</aside>
+<div class="main">
+ <div class="head">
+  <button class="btn ib tip" data-tip="" data-it="collapse" id="tg">☰</button>
+  <button class="search" id="sb">⌕ <span class="hide-s" data-i="search">Tìm ghi chú, mã chương trình, code…</span><kbd class="hide-s">Ctrl K</kbd></button>
+  <span class="sp"></span>
+  <button class="btn ai" id="chatOpen">✦ <span class="hide-s" data-i="chatOpen">Chat với ghi chú</span></button>
+  <button class="btn ai tip" data-tip="" data-it="aiFromTextT" id="aiNew">✦ <span class="hide-s" data-i="aiFromText">Từ văn bản</span></button>
+  <button class="btn pri" id="nw">＋ <span class="hide-s" data-i="newNote">Ghi chú mới</span></button>
+  <button class="btn ib tip" data-tip="" data-it="lang" id="lg"></button>
+  <button class="btn ib tip" data-tip="" data-it="theme" id="th">◐</button>
+ </div>
+ <div class="view" id="v"></div>
+</div>
+</div>
+<div class="pal" id="pal"><div class="pbox"><input id="pq" data-ip="palPh" placeholder="Tìm theo tiêu đề, nội dung, category, tag, mã chương trình, code…" autocomplete="off"><div class="res" id="pr"></div><div class="pf"><span data-i="pf1">↑↓ chọn</span><span data-i="pf2">Enter mở</span><span data-i="pf3">Esc đóng</span></div></div></div>
+<div class="dlg" id="dlg"><div><b data-i="dlgT">Chuyển vào Thùng rác?</b><p id="dm"></p><div class="row"><button class="btn" id="dn" data-i="cancel">Hủy</button><button class="btn dng" id="dy" data-i="delNote">Xóa ghi chú</button></div></div></div>
+<div class="dlg" id="dlg2"><div><b id="d2t"></b><input class="in" id="d2i" style="width:100%;margin:12px 0" maxlength="60"><div class="row"><button class="btn" id="d2n" data-i="cancel">Hủy</button><button class="btn pri" id="d2y"></button></div></div></div>
+<div class="dlg" id="aiDlg"><div class="aid"></div></div>
+<div class="dlg" id="chatDlg"><div class="chat"><div class="chatHead"><div><b data-i="chatTitle">Chat với ghi chú</b><p data-i="chatSub">Trò chuyện tự nhiên; khi bạn yêu cầu tìm/tra cứu, chat mới tìm trong ghi chú.</p></div><button class="btn" id="chatClear" data-i="chatClear">Xóa lịch sử</button><button class="btn ib" id="chatClose" aria-label="Close">×</button></div><div class="chatLog" id="chatLog" aria-live="polite"></div><div class="chatComposer"><textarea id="chatInput" class="in" rows="2" data-ip="chatPh" placeholder="Hỏi về ghi chú, hoặc yêu cầu tóm tắt một chủ đề…"></textarea><div class="row"><span class="status" data-i="chatHint">Enter để gửi · Shift+Enter xuống dòng</span><span class="sp"></span><button class="btn pri" id="chatSend" data-i="chatSend">Gửi</button></div><p class="status chatPrivacy" data-i="chatPrivacy">Câu hỏi được gửi đến Google Gemini; lịch sử chat lưu trong trình duyệt này.</p></div></div></div>
+<div class="toast" id="ts"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
