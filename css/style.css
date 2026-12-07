@@ -123,3 +123,10 @@ pre{background:var(--code);border:1px solid var(--line);border-radius:var(--r);p
 .chatComposer .row{align-items:center}
 .chatPrivacy{margin:5px 0 0}
 @media(max-width:600px){.dlg>.chat{width:100%;height:100%;max-height:100%;border-radius:0}.chatLog{padding:12px}.chatMsg{max-width:96%}.chatComposer{padding:10px 12px}}
+
+/* Work Log */
+.wlc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
+.wlc.today{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.wlh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wlh>span:first-of-type{color:var(--mute)}
+.wlta{display:block;width:100%;resize:none;overflow:hidden;line-height:1.6;min-height:56px;border-color:transparent;background:var(--bg)}
+.wlta:focus{border-color:var(--acc);outline:0;background:var(--surf)}

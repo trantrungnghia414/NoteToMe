@@ -33,9 +33,9 @@ async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(o
 const theme=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark";try{localStorage.setItem("ntm_theme",r.dataset.theme)}catch(e){}};
 
 /* ---------- Điều hướng ---------- */
-const NAV=[["dash","▦"],["all","▤"],["fav","★"],["recent","◷"],["cats","▣"],["tags","#"],["snip","</>"],["trash","🗑"],["set","⚙"]];
-function nav(){const ct={all:notes.length,fav:notes.filter(n=>n.fav).length,trash:trash.length,snip:snips.length,cats:cats().length};
-$("#nav").innerHTML=NAV.map(([k,i],x)=>{const l=L("n_"+k);return(x==7?'<div class="sep"></div>':"")+`<button class="nav ${view==k?"on":""}" data-v="${k}" title="${l}"><span class="ic">${i}</span><span class="lbl">${l}</span><span class="ct">${ct[k]??""}</span></button>`}).join("")}
+const NAV=[["dash","▦"],["wlog","📓"],["all","▤"],["fav","★"],["recent","◷"],["cats","▣"],["tags","#"],["snip","</>"],["trash","🗑"],["set","⚙"]];
+function nav(){const ct={all:notes.length,fav:notes.filter(n=>n.fav).length,trash:trash.length,snip:snips.length,cats:cats().length,wlog:wlogs.length};
+$("#nav").innerHTML=NAV.map(([k,i],x)=>{const l=L("n_"+k);return(k=="trash"?'<div class="sep"></div>':"")+`<button class="nav ${view==k?"on":""}" data-v="${k}" title="${l}"><span class="ic">${i}</span><span class="lbl">${l}</span><span class="ct">${ct[k]??""}</span></button>`}).join("")}
 function leave(){if(cur&&dirty&&!confirm(L("confDiscard")))return false;cur=null;dirty=false;return true}
 function go(v,f){if(!leave())return;view=v;flt=Object.assign({cat:"",tag:"",fav:0},f||{});sf=null;render()}
 
@@ -44,7 +44,7 @@ const star=n=>`<button class="star ${n.fav?"on":""}" data-s="${n.id}" title="${L
 const card=n=>`<div class="card" data-o="${n.id}" tabindex="0"><div class="t">${esc(n.t)}${star(n)}</div><p>${esc(n.b.replace(/[#`*]/g,""))}</p><div class="meta"><span class="cat">${esc(dn(n.c))}</span>${n.prog?`<code>${esc(n.prog)}</code>`:""}${n.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}<span style="margin-left:auto">${ago(n.u)}</span></div></div>`;
 function listHTML(a){return a.length?`<div class="${layout=="grid"?"grid":"list"}">${a.map(card).join("")}</div>`:`<div class="empty"><b>${L("emptyT")}</b>${L("emptyD")}<br><br><button class="btn pri" id="nw2">＋ ${L("newNote")}</button></div>`}
 function render(){persist();nav();const v=$("#v");if(cur)return editor(v);
-if(view=="dash")dashView(v);else if(["all","fav","recent"].includes(view))listView(v);else if(view=="cats")catsView(v);else if(view=="tags")tagsView(v);else if(view=="snip")snipView(v);else if(view=="trash")trashView(v);else settingsView(v)}
+if(view=="dash")dashView(v);else if(["all","fav","recent"].includes(view))listView(v);else if(view=="cats")catsView(v);else if(view=="tags")tagsView(v);else if(view=="snip")snipView(v);else if(view=="trash")trashView(v);else if(view=="wlog")wlView(v);else settingsView(v)}
 function dashView(v){const top=[...notes].sort((a,b)=>b.use-a.use).slice(0,4),rec=[...notes].sort((a,b)=>b.u-a.u).slice(0,4);
 if(!notes.length){v.innerHTML=`<h1>${L("hello")}</h1><p class="sub">${L("helloSub")}</p>${listHTML([])}`;return}
 v.innerHTML=`<h1>${L("hello")}</h1><p class="sub">${L("helloSub")}</p><div class="stats"><div class="stat"><b>${notes.length}</b><span>${L("sTotal")}</span></div><div class="stat"><b>${notes.filter(n=>n.fav).length}</b><span>${L("fav")}</span></div><div class="stat"><b>${cats().length}</b><span>${L("n_cats")}</span></div><div class="stat"><b>${notes.filter(n=>Date.now()-n.u<2*D).length}</b><span>${L("sRecent")}</span></div></div><div class="cols"><div><h2>${L("hRecent")}</h2><div class="list">${rec.map(card).join("")}</div></div><div><h2>${L("hFreq")}</h2><div class="list">${top.map(card).join("")}</div></div></div>`}
@@ -144,7 +144,7 @@ else if(g("#aiOk"))aiApply();
 else if(g("#aiRe")){if(aiJob)aiRun(aiJob)}
 else if(g("#aiCp")){if(aiJob)copyText(aiJob.res,L("copiedNote"))}
 else if(g("#ex"))exportJ();
-else if(g("#wp")){if(confirm(L("confWipe"))){notes=[];snips=[];trash=[];catStore=[];chatMessages=[];cur=null;dirty=false;sf=null;render();saveChatHistory().then(()=>toast(L("wiped"))).catch(()=>toast(L("saveErr"),1))}}
+else if(g("#wp")){if(confirm(L("confWipe"))){notes=[];snips=[];trash=[];catStore=[];wlogs=[];chatMessages=[];cur=null;dirty=false;sf=null;render();saveChatHistory().then(()=>toast(L("wiped"))).catch(()=>toast(L("saveErr"),1))}}
 else if(g("#et")){if(confirm(L("confEmptyTrash"))){trash=[];render()}}
 else if(g("#ca"))ask(L("addCat"),"",L("add"),v=>addCat(v));
 else if(g("#cn")){readForm();ask(L("addCat"),"",L("add"),v=>addCat(v,nm=>{cur.c=nm;markDirty()}))}
@@ -181,18 +181,18 @@ const meta=(k,v)=>new Promise(res=>{const o=db.transaction("meta","readwrite").o
 function persist(){if(!ready)return;clearTimeout(pt);pt=setTimeout(save,150)}
 function save(){if(!ready||!db)return;const tx=db.transaction(["notes","snippets","trash","meta"],"readwrite");
 [["notes",notes],["snippets",snips],["trash",trash]].forEach(([s,a])=>{const o=tx.objectStore(s);o.clear();a.forEach(x=>o.put(x))});
-tx.objectStore("meta").put({k:"cats",v:catStore});tx.onerror=()=>toast(L("saveErr"),1)}
+tx.objectStore("meta").put({k:"cats",v:catStore});tx.objectStore("meta").put({k:"worklog",v:wlogs});tx.onerror=()=>toast(L("saveErr"),1)}
 async function init(){applyStatic();
-try{db=await idb();navigator.storage?.persist?.();notes=await getAll("notes");snips=await getAll("snippets");trash=await getAll("trash");catStore=(await meta("cats"))||[];aiKey=(await meta("aiKey"))||"";aiModel=(await meta("aiModel"))||"";chatMessages=cleanChatHistory(await meta("chatHistory"));
+try{db=await idb();navigator.storage?.persist?.();notes=await getAll("notes");snips=await getAll("snippets");trash=await getAll("trash");catStore=(await meta("cats"))||[];aiKey=(await meta("aiKey"))||"";wlogs=wlMig((await meta("worklog"))||[]);aiModel=(await meta("aiModel"))||"";chatMessages=cleanChatHistory(await meta("chatHistory"));
 if(!await meta("seeded")){notes=SEED_N;snips=SEED_S;snips.forEach((s,i)=>s.id=Date.now()+i);await meta("seeded",1);await meta("backup",Date.now())}
 ready=true;notes.sort((a,b)=>b.u-a.u);render();save();const t=await meta("backup");if(notes.length&&Date.now()-t>7*D)toast(L("backupHint"))}
 catch(e){notes=SEED_N;snips=SEED_S;snips.forEach((s,i)=>s.id=i+1);render();toast(L("noIdb"),1)}}
 
 /* ---------- Export / Import ---------- */
-function exportJ(){const b=new Blob([JSON.stringify({app:"NoteToMe",v:2,notes,snippets:snips,trash,cats:catStore},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="notetome-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);meta("backup",Date.now());toast(L("exported"))}
+function exportJ(){const b=new Blob([JSON.stringify({app:"NoteToMe",v:2,notes,snippets:snips,trash,cats:catStore,worklog:wlogs},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="notetome-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);meta("backup",Date.now());toast(L("exported"))}
 function importJ(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!="NoteToMe")throw 0;
 const mg=(a,b)=>b.forEach(x=>{const i=a.findIndex(y=>y.id==x.id);if(i<0)a.push(x);else if((x.u||0)>(a[i].u||0))a[i]=x});
-mg(notes,d.notes||[]);mg(snips,d.snippets||[]);mg(trash,d.trash||[]);(d.cats||[]).forEach(c=>{if(!catStore.includes(c))catStore.push(c)});
+mg(notes,d.notes||[]);mg(snips,d.snippets||[]);mg(trash,d.trash||[]);mg(wlogs,wlMig(d.worklog||[]));(d.cats||[]).forEach(c=>{if(!catStore.includes(c))catStore.push(c)});
 cur=null;dirty=false;render();toast(L("imported"))}catch(e){toast(L("badFile"),1)}};r.readAsText(f)}
 /* ---------- AI (Gemini) ---------- */
 const GEM="https://generativelanguage.googleapis.com/v1beta/";
@@ -359,4 +359,36 @@ if(scope=="cat"){catStore=catStore.filter(c=>!from.includes(c));if(!catStore.inc
 render();toast(L("aiMergeDone",ch))}
 function aiSnMenu(i){const s=snips[i];if(!s)return;
 aiJob=null;aiShow(`<h3 class="ait">✦ ${L("aiMenuT")}</h3><p class="status">${esc(s.n)} · ${esc(s.l)}</p><div class="row aim"><button class="btn ai" data-ia="snexp" data-id="${i}">${L("aiExp")}</button><button class="btn ai" data-ia="snfix" data-id="${i}">${L("aiFix")}</button><button class="btn ai" data-ia="sncmt" data-id="${i}">${L("aiCmt")}</button><button class="btn ai" data-ia="sntags" data-id="${i}">${L("aiTagsOnly")}</button></div><p class="aih">${L("aiConv")}</p><div class="row aim">${LANGS.filter(l=>l!=s.l).map(l=>`<button class="btn" data-ia="snconv" data-id="${i}" data-to="${esc(l)}">${esc(l)}</button>`).join("")}</div><div class="row"><span class="sp"></span><button class="btn" id="aiX">${L("aiCloseB")}</button></div>`)}
+/* ---------- Nhật ký công việc (Work Log) ---------- */
+let wlogs=[],wlT=null;const WL={f:"tw"},WLF=["tw","lw","tm","lm"];
+Object.assign(I18N.vi,{n_wlog:"Nhật ký công việc",wlSub:"Mỗi ngày một ô, mỗi dòng một việc. Tự động lưu khi bạn gõ.",wlPh:"Hôm nay làm gì? Mỗi dòng một việc…",f_tw:"Tuần này",f_lw:"Tuần trước",f_tm:"Tháng này",f_lm:"Tháng trước",wlToday:"Hôm nay",wlSaved:"Đã lưu",wlCnt:"{0} ngày có ghi",wlReport:"Sao chép",wlReported:"Đã sao chép báo cáo",wlRep:"BÁO CÁO CÔNG VIỆC",wlEmptyT:"Chưa có nhật ký trong kỳ này",wlEmptyD:"Chuyển sang \"Tuần này\" để bắt đầu ghi.",wlSum:"Tổng hợp",wlSumT:"Tổng hợp nhật ký",wlSumD:"Kỳ đang xem: {0}. Chọn kết quả bạn muốn AI tạo.",wlAud:"Người nghe (không bắt buộc, ví dụ: trưởng phòng)",wlSlide:"Nội dung slide",wlPrompt:"Prompt tạo slide",wlSlideH:"Nội dung slide (AI)",wlPromptH:"Prompt tạo slide (AI)",confWipe:"Xóa toàn bộ ghi chú, đoạn code, thùng rác, nhật ký công việc và lịch sử chat? Không thể hoàn tác."});
+Object.assign(I18N.en,{n_wlog:"Work Log",wlSub:"One box per day, one task per line. Saved automatically as you type.",wlPh:"What did you work on? One task per line…",f_tw:"This week",f_lw:"Last week",f_tm:"This month",f_lm:"Last month",wlToday:"Today",wlSaved:"Saved",wlCnt:"{0} days logged",wlReport:"Copy",wlReported:"Report copied",wlRep:"WORK REPORT",wlEmptyT:"No log entries in this period",wlEmptyD:"Switch to \"This week\" to start logging.",wlSum:"Summarize",wlSumT:"Summarize the log",wlSumD:"Current period: {0}. Choose what the AI should create.",wlAud:"Audience (optional, e.g. department head)",wlSlide:"Slide content",wlPrompt:"Prompt for someone else",wlSlideH:"Slide content (AI)",wlPromptH:"Slide-making prompt (AI)",confWipe:"Delete all notes, snippets, trash, work log, and chat history? This cannot be undone."});
+const wp=n=>String(n).padStart(2,"0"),wy=d=>d.getFullYear()+"-"+wp(d.getMonth()+1)+"-"+wp(d.getDate()),wd=s=>new Date(s+"T00:00:00"),wfmt=s=>{const[y,m,d]=s.split("-");return d+"/"+m+"/"+y},wday=s=>wd(s).toLocaleDateString(LANG=="vi"?"vi-VN":"en-GB",{weekday:"long"}),wlGet=d=>wlogs.find(x=>x.d==d);
+function wlMig(a){const m={};a.forEach(x=>{if(x.c!==undefined){m[x.d]=x;return}const l="- "+x.t+(x.prog?" ("+x.prog+")":"")+(x.h?" – "+x.h+"h":"")+(x.n?"\n  "+x.n:""),o=m[x.d]||(m[x.d]={id:x.d,d:x.d,c:"",u:0});o.c+=(o.c?"\n":"")+l;o.u=Math.max(o.u,x.u||0)});return Object.values(m)}
+function wRange(){const t=new Date(),f=WL.f;if(f[1]=="w"){const a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7-(f=="lw"?7:0)),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return[wy(a),wy(b)]}
+const o=f=="lm"?-1:0;return[wy(new Date(t.getFullYear(),t.getMonth()+o,1)),wy(new Date(t.getFullYear(),t.getMonth()+o+1,0))]}
+const wInRange=()=>{const[a,b]=wRange();return wlogs.filter(x=>x.d>=a&&x.d<=b&&x.c&&x.c.trim()).sort((x,y)=>x.d.localeCompare(y.d))};
+function wlList(){const[a,b]=wRange(),t=wy(new Date()),has=new Set(wInRange().map(x=>x.d)),o=[];
+for(const d=wd(a);wy(d)<=b;d.setDate(d.getDate()+1)){const s=wy(d),k=d.getDay();if((WL.f[1]=="w"&&k>0&&k<6)||has.has(s)||s==t)o.push(s)}return o}
+const wlFit=()=>document.querySelectorAll(".wlta").forEach(t=>{t.style.height="auto";t.style.height=Math.max(56,t.scrollHeight+2)+"px"});
+function wlView(v){const[a,b]=wRange(),days=wlList(),t=wy(new Date());
+v.innerHTML=`<h1>${L("n_wlog")}</h1><p class="sub">${L("wlSub")}</p>
+<div class="bar"><div class="seg">${WLF.map(f=>`<button class="${WL.f==f?"on":""}" data-wl="f" data-wf="${f}">${L("f_"+f)}</button>`).join("")}</div><span class="status">${wfmt(a)} – ${wfmt(b)} · ${L("wlCnt",wInRange().length)}</span><span class="sp"></span><button class="btn" data-wl="report">${L("wlReport")}</button><button class="btn ai" data-wl="sum">✦ ${L("wlSum")}</button></div>
+${days.length?days.map(d=>{const w=wlGet(d);return`<div class="wlc ${d==t?"today":""}"><div class="wlh"><b>${wday(d)}</b><span>${wfmt(d)}</span>${d==t?`<span class="tag">${L("wlToday")}</span>`:""}<span class="sp"></span><span class="status wlst" data-wd="${d}"></span></div><textarea class="in wlta" data-wd="${d}" rows="2" placeholder="${L("wlPh")}">${esc(w?w.c:"")}</textarea></div>`}).join(""):`<div class="empty"><b>${L("wlEmptyT")}</b>${L("wlEmptyD")}</div>`}`;wlFit()}
+function wlSet(d,c){const i=wlogs.findIndex(x=>x.d==d);if(!c.trim()){if(i>=0)wlogs.splice(i,1)}else if(i>=0){wlogs[i].c=c;wlogs[i].u=Date.now()}else wlogs.push({id:d,d,c,u:Date.now()});persist()}
+const wlFlush=t=>{clearTimeout(wlT);wlT=null;wlSet(t.dataset.wd,t.value);const s=document.querySelector('.wlst[data-wd="'+t.dataset.wd+'"]');if(s)s.textContent="✓ "+L("wlSaved")};
+const wlIs=e=>e.target&&e.target.classList&&e.target.classList.contains("wlta");
+document.addEventListener("input",e=>{if(!wlIs(e))return;const t=e.target;t.style.height="auto";t.style.height=Math.max(56,t.scrollHeight+2)+"px";clearTimeout(wlT);wlT=setTimeout(()=>wlFlush(t),500)});
+document.addEventListener("focusout",e=>{if(wlIs(e)&&wlT)wlFlush(e.target)});
+function wlReport(){const[a,b]=wRange();let o=L("wlRep")+" "+wfmt(a)+" – "+wfmt(b)+"\n";wInRange().forEach(x=>{o+="\n"+wday(x.d)+" "+wfmt(x.d)+"\n"+x.c.trim()+"\n"});return o}
+const _aiT=aiTextUI;aiTextUI=function(job,h){if(job.post)job.res=job.post(job.res);_aiT(job,h)};
+const wlRangeTxt=()=>{const[a,b]=wRange();return wfmt(a)+" – "+wfmt(b)};
+function wlSum(){if(!aiKey){toast(L("aiGoSet"),1);return}if(!aiModel){toast(L("aiNoModel"),1);return}if(!wInRange().length){toast(L("wlEmptyT"),1);return}aiJob=null;
+aiShow(`<h3 class="ait">✦ ${L("wlSumT")}</h3><p class="status">${esc(L("wlSumD",wlRangeTxt()))}</p><input class="in" id="wlAud" maxlength="120" placeholder="${L("wlAud")}" style="width:100%"><div class="row aim"><button class="btn pri" data-wl="sumslide">${L("wlSlide")}</button><button class="btn pri" data-wl="sumprompt">${L("wlPrompt")}</button></div><div class="row"><span class="sp"></span><button class="btn" id="aiX">${L("cancel")}</button></div>`);$("#wlAud").focus()}
+function wlAI(sl){const au=($("#wlAud")?$("#wlAud").value.trim():"")||"a manager",data=wlReport(),lab="Language rule: write in the same language as the work log. The log is free-form text, one section per day. ";
+const sys=sl?lab+"Turn the work log into slide content for a work-summary presentation. Group related tasks into themes instead of going day by day and merge duplicates. Output Markdown only, 5 to 8 slides, each as '## Slide N: <title>' followed by 3 to 5 short bullets (max 15 words each) and a last line starting with 'Ghi chú trình bày:' (or 'Speaker note:' if the log is English) holding one sentence to say aloud. Slide 1 is the title with the period. Slide 2 is an overview of the main areas of work in the period. Middle slides cover achievements by theme and mention program codes when present. Add a slide for problems or unfinished work only if the log mentions them, and end with next steps only if the log mentions follow-up work, otherwise a short wrap-up. Never invent numbers, dates, causes or results.":lab+"Write a ready-to-paste instruction prompt that the user will give to another person or an AI tool so they can build a slide deck from the work data that will be appended below the prompt. State the goal and audience, a suggested structure of 5 to 8 slides with what each slide covers (based on the themes you see in the log), the tone and style (concise bullets, professional, one message per slide), and rules (use only the provided data, do not invent numbers, ask when something is unclear). Do not include the work data itself and do not use code fences. End with one line saying the work data is below ('Dữ liệu công việc ở bên dưới:' for Vietnamese, 'Work data is below:' for English).";
+aiRun({title:L(sl?"wlSlideH":"wlPromptH"),size:data.length,kind:"text",sys:aiSys(sys,1),prompt:"Audience: "+au+"\nPeriod: "+wlRangeTxt()+"\n\nWork log:\n"+aiCut(data,12000),post:sl?null:r=>r+"\n\n"+data})}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-wl]");if(!x)return;const a=x.dataset.wl;
+if(a=="f"){WL.f=x.dataset.wf;render()}else if(a=="report")copyText(wlReport(),L("wlReported"));else if(a=="sum")wlSum();else if(a=="sumslide"||a=="sumprompt")wlAI(a=="sumslide")});
+
 init();
