@@ -3,36 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+<meta name="description" content="NoteToMe – ghi chú cá nhân cho dân IT: ghi chú Markdown, đoạn code, nhật ký công việc và trợ lý AI. Dữ liệu lưu ngay trong trình duyệt.">
 <title>NoteToMe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f5bea'/%3E%3Cpath d='M8 17V7l8 10V7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<noscript><p style="padding:24px;font:16px system-ui">NoteToMe cần bật JavaScript để hoạt động. / NoteToMe needs JavaScript to run.</p></noscript>
 <div class="app" id="app">
-<aside class="side">
- <div class="logo"><i>N</i><span>NoteToMe</span></div>
- <div id="nav"></div>
-</aside>
-<div class="main">
- <div class="head">
-  <button class="btn ib tip" data-tip="" data-it="collapse" id="tg">☰</button>
-  <button class="search" id="sb">⌕ <span class="hide-s" data-i="search">Tìm ghi chú, mã chương trình, code…</span><kbd class="hide-s">Ctrl K</kbd></button>
-  <span class="sp"></span>
-  <button class="btn ai" id="chatOpen">✦ <span class="hide-s" data-i="chatOpen">Chat với ghi chú</span></button>
-  <button class="btn ai tip" data-tip="" data-it="aiFromTextT" id="aiNew">✦ <span class="hide-s" data-i="aiFromText">Từ văn bản</span></button>
-  <button class="btn pri" id="nw">＋ <span class="hide-s" data-i="newNote">Ghi chú mới</span></button>
-  <button class="btn ib tip" data-tip="" data-it="lang" id="lg"></button>
-  <button class="btn ib tip" data-tip="" data-it="theme" id="th">◐</button>
+ <aside class="side">
+  <div class="logo"><span data-ic="logo" data-sz="28"></span><span class="nm">NoteToMe</span></div>
+  <nav id="nav" aria-label="NoteToMe"></nav>
+ </aside>
+ <div class="main">
+  <header class="head">
+   <button class="btn ib tip" data-tip="" data-it="collapse" id="tg"><span data-ic="menu"></span></button>
+   <button class="search" id="sb"><span data-ic="search" data-sz="16"></span><span class="sl2" data-i="search">Tìm ghi chú, mã chương trình, code…</span><kbd class="hide-s" data-kbd="K">Ctrl K</kbd></button>
+   <span class="sp"></span>
+   <button class="btn ai" data-it="chatOpen" id="chatOpen"><span data-ic="chat" data-sz="16"></span><span class="hide-s" data-i="chatOpen">Chat với ghi chú</span></button>
+   <button class="btn ai tip" data-tip="" data-it="aiFromTextT" id="aiNew"><span data-ic="sparkle" data-sz="16"></span><span class="hide-s" data-i="aiFromText">Từ văn bản</span></button>
+   <button class="btn pri" data-it="newNote" id="nw"><span data-ic="plus" data-sz="16"></span><span class="hide-s" data-i="newNote">Ghi chú mới</span></button>
+   <button class="btn ib tip" data-tip="" data-it="lang" id="lg" style="font-size:12px;font-weight:600"></button>
+   <button class="btn ib tip" data-tip="" data-it="theme" id="th"><span data-ic="theme"></span></button>
+  </header>
+  <main class="view" id="v"></main>
  </div>
- <div class="view" id="v"></div>
 </div>
+
+<div class="pal" id="pal">
+ <div class="pbox" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="pin"><span data-ic="search" data-sz="18"></span><input id="pq" data-ip="palPh" placeholder="Tìm theo tiêu đề, nội dung, category, tag, mã chương trình, code…" autocomplete="off" spellcheck="false"></div>
+  <div class="res" id="pr" role="listbox"></div>
+  <div class="pf"><span data-i="pf1">↑↓ chọn</span><span data-i="pf2">Enter mở</span><span data-i="pf3">Esc đóng</span></div>
+ </div>
 </div>
-<div class="pal" id="pal"><div class="pbox"><input id="pq" data-ip="palPh" placeholder="Tìm theo tiêu đề, nội dung, category, tag, mã chương trình, code…" autocomplete="off"><div class="res" id="pr"></div><div class="pf"><span data-i="pf1">↑↓ chọn</span><span data-i="pf2">Enter mở</span><span data-i="pf3">Esc đóng</span></div></div></div>
-<div class="dlg" id="dlg"><div><b data-i="dlgT">Chuyển vào Thùng rác?</b><p id="dm"></p><div class="row"><button class="btn" id="dn" data-i="cancel">Hủy</button><button class="btn dng" id="dy" data-i="delNote">Xóa ghi chú</button></div></div></div>
-<div class="dlg" id="dlg2"><div><b id="d2t"></b><input class="in" id="d2i" style="width:100%;margin:12px 0" maxlength="60"><div class="row"><button class="btn" id="d2n" data-i="cancel">Hủy</button><button class="btn pri" id="d2y"></button></div></div></div>
-<div class="dlg" id="aiDlg"><div class="aid"></div></div>
-<div class="dlg" id="chatDlg"><div class="chat"><div class="chatHead"><div><b data-i="chatTitle">Chat với ghi chú</b><p data-i="chatSub">Trò chuyện tự nhiên; khi bạn yêu cầu tìm/tra cứu, chat mới tìm trong ghi chú.</p></div><button class="btn" id="chatClear" data-i="chatClear">Xóa lịch sử</button><button class="btn ib" id="chatClose" aria-label="Close">×</button></div><div class="chatLog" id="chatLog" aria-live="polite"></div><div class="chatComposer"><textarea id="chatInput" class="in" rows="2" data-ip="chatPh" placeholder="Hỏi về ghi chú, hoặc yêu cầu tóm tắt một chủ đề…"></textarea><div class="row"><span class="status" data-i="chatHint">Enter để gửi · Shift+Enter xuống dòng</span><span class="sp"></span><button class="btn pri" id="chatSend" data-i="chatSend">Gửi</button></div></div></div></div>
-<div class="toast" id="ts"></div>
+
+<div class="dlg" id="dlg">
+ <div role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
+  <span class="dlgic" data-ic="trash" data-sz="20"></span>
+  <b id="dlgT" data-i="dlgT">Chuyển vào Thùng rác?</b>
+  <p id="dm"></p>
+  <div class="row"><button class="btn" id="dn" data-i="cancel">Hủy</button><button class="btn pri dng" id="dy" data-i="delNote">Xóa ghi chú</button></div>
+ </div>
+</div>
+
+<div class="dlg" id="dlg2">
+ <div role="dialog" aria-modal="true" aria-labelledby="d2t">
+  <b id="d2t"></b>
+  <input class="in" id="d2i" style="width:100%;margin:14px 0 0" maxlength="60">
+  <div class="row"><button class="btn" id="d2n" data-i="cancel">Hủy</button><button class="btn pri" id="d2y"></button></div>
+ </div>
+</div>
+
+<div class="dlg" id="aiDlg"><div class="aid" role="dialog" aria-modal="true" aria-label="AI"></div></div>
+
+<div class="dlg" id="chatDlg">
+ <div class="chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="chatHead">
+   <div><b id="chatTitle" data-i="chatTitle">Chat với ghi chú</b><p data-i="chatSub">Trò chuyện tự nhiên; khi bạn yêu cầu tìm/tra cứu, chat mới tìm trong ghi chú.</p></div>
+   <button class="btn" id="chatClear" data-i="chatClear">Xóa lịch sử</button>
+   <button class="btn ib" id="chatClose" aria-label="Close"><span data-ic="x"></span></button>
+  </div>
+  <div class="chatLog" id="chatLog" aria-live="polite"></div>
+  <div class="chatComposer">
+   <textarea id="chatInput" class="in" rows="2" data-ip="chatPh" placeholder="Hỏi về ghi chú, hoặc yêu cầu tóm tắt một chủ đề…"></textarea>
+   <div class="row"><span class="status" data-i="chatHint">Enter để gửi · Shift+Enter xuống dòng</span><span class="sp"></span><button class="btn pri" id="chatSend" data-i="chatSend">Gửi</button></div>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="ts" role="status" aria-live="polite"></div>
 <script src="js/app.js"></script>
 </body>
 </html>
