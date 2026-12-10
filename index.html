@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px system-ui">NoteToMe cần bật JavaScript để hoạt động. / NoteToMe needs JavaScript to run.</p></noscript>
@@ -40,6 +41,7 @@
  </aside>
  <div class="main">
   <header class="head">
+   <span class="hlogo" data-ic="logo" data-sz="30" aria-hidden="true"></span>
    <button class="btn ib tip" data-tip="" data-it="collapse" id="tg"><span data-ic="menu"></span></button>
    <button class="search" id="sb"><span data-ic="search" data-sz="16"></span><span class="sl2" data-i="search">Tìm ghi chú, mã chương trình, code…</span><kbd class="hide-s" data-kbd="K">Ctrl K</kbd></button>
    <span class="sp"></span>
@@ -51,6 +53,16 @@
    <button class="btn ib tip" data-tip="" data-it="logout" id="lo" aria-label="Sign out"><span data-ic="logout"></span></button>
   </header>
   <main class="view" id="v"></main>
+ </div>
+ <button class="fab" id="fab" type="button" hidden></button>
+ <div class="sheet" id="moreSheet" hidden>
+  <div class="sheet-bg" data-sheet-close></div>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-label="Menu">
+   <div class="sheet-grab"></div>
+   <div class="sheet-user" id="sheetUser"></div>
+   <div class="sheet-grid" id="sheetGrid"></div>
+   <div class="sheet-list" id="sheetList"></div>
+  </div>
  </div>
 </div>
 

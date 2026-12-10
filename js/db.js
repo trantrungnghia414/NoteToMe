@@ -5,12 +5,12 @@
 import { fs, auth } from "./firebase.js";
 import {
   collection, doc, getDoc, getDocs, getDocFromCache, getDocsFromCache,
-  setDoc, deleteDoc, writeBatch
+  setDoc, deleteDoc, writeBatch, query, where
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const STORES = ["notes", "snippets", "trash", "worklog", "chat", "meta"];
 const ID_KEY = { meta: "k" };                       // các store khác dùng "id"
-const LOCAL_META = new Set(["aiKey", "aiModel", "backup"]); // chỉ lưu trên thiết bị này
+const LEGACY_LOCAL = ["aiKey", "aiModel", "backup"];  // bản cũ lưu trong localStorage → tự chuyển lên Firestore
 const NET = new Set(["unavailable", "deadline-exceeded", "failed-precondition"]);
 const BATCH = 400;                                  // giới hạn Firestore là 500
 
@@ -126,20 +126,47 @@ export async function replaceAll(data) {
 /** Xóa sạch dữ liệu của người dùng trên Firestore. */
 export async function clearAll() {
   for (const s of STORES) await sync(s, []);
+  await imgClear();
   Object.keys(localStorage).filter(k => k.startsWith(`ntm:${uid()}:`)).forEach(k => localStorage.removeItem(k));
+}
+
+/* ---------------- ảnh nhật ký: mỗi ảnh một document, gắn theo tuần (wk = ngày Thứ Hai) ---------------- */
+export async function imgWeek(wk) {
+  const q = query(col("wlimg"), where("wk", "==", wk));
+  let snap;
+  if (!navigator.onLine) snap = await getDocsFromCache(q);
+  else {
+    try { snap = await getDocs(q); }
+    catch (e) { if (NET.has(e.code)) snap = await getDocsFromCache(q); else throw e; }
+  }
+  return snap.docs.map(x => x.data());
+}
+export const imgPut = it => queue(() => settle(setDoc(ref("wlimg", it.id), clean(it))));
+export const imgDel = id => queue(() => settle(deleteDoc(ref("wlimg", id))));
+export async function imgClear() {
+  const snap = await readCol("wlimg");
+  await queue(() => commit(snap.docs.map(x => ({ ref: x.ref, del: true }))));
 }
 
 /* ---------------- meta (cats, seeded, …) ---------------- */
 export async function meta(k, v) {
-  if (LOCAL_META.has(k)) {                           // khóa API… chỉ nằm trên thiết bị này
-    const key = `ntm:${uid()}:${k}`;
-    if (v === undefined) {
-      try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return undefined; }
+  if (v === undefined) {
+    const d = await get("meta", k);
+    if (d) return d.v;
+    if (LEGACY_LOCAL.includes(k)) {                  // dữ liệu cũ trên thiết bị này → chuyển lên Firestore một lần
+      const key = `ntm:${uid()}:${k}`;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) {
+          const val = JSON.parse(raw);
+          await put("meta", { k, v: val });
+          localStorage.removeItem(key);
+          return val;
+        }
+      } catch (_) {}
     }
-    try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {}
-    return;
+    return undefined;
   }
-  if (v === undefined) { const d = await get("meta", k); return d ? d.v : undefined; }
   await put("meta", { k, v });
 }
 
