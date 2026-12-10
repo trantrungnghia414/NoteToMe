@@ -30,6 +30,7 @@ const IC={
 dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
 camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
 image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+todo:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
 more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 wlog:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
 note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
@@ -133,10 +134,10 @@ async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(o
 const theme=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark";try{localStorage.setItem("ntm_theme",r.dataset.theme)}catch(e){}meta("theme",r.dataset.theme)};
 
 /* ---------- Điều hướng ---------- */
-const NAV=[["dash","dash"],["wlog","wlog"],["all","note"],["fav","star"],["recent","clock"],["cats","folder"],["tags","hash"],["snip","code"],["trash","trash"],["set","gear"]];
-const TABS_P=["dash","wlog","all","snip"];
-function nav(){const ct={all:notes.length,fav:notes.filter(n=>n.fav).length,trash:trash.length,snip:snips.length,cats:cats().length,tags:allTags().length,wlog:wlogs.length};
-$("#nav").innerHTML=NAV.map(([k,i])=>{const l=L("n_"+k),on=view==k,p=TABS_P.includes(k);return(k=="trash"?'<div class="sep" role="separator"></div>':"")+`<button class="nav ${p?"tp":"ts"} ${on?"on":""}" data-v="${k}" title="${l}"${on?' aria-current="page"':""}><span class="ic">${ico(i,18,k=="fav"&&on)}</span><span class="lbl">${l}</span>${p?`<span class="lbs">${L("ns_"+k)}</span>`:""}<span class="ct">${ct[k]||""}</span></button>`}).join("")+`<button class="nav nav-more ${TABS_P.includes(view)?"":"on"}" data-menu aria-haspopup="dialog" aria-label="${L("more")}"><span class="ic">${ico("more",18)}</span><span class="lbs">${L("more")}</span></button>`}
+const NAV=[["dash","dash"],["todo","todo"],["wlog","wlog"],["all","note"],["fav","star"],["recent","clock"],["cats","folder"],["tags","hash"],["snip","code"],["trash","trash"],["set","gear"]];
+const TABS_P=["dash","todo","wlog","all"];
+function nav(){const ct={all:notes.length,fav:notes.filter(n=>n.fav).length,trash:trash.length,snip:snips.length,cats:cats().length,tags:allTags().length,wlog:wlogs.length,todo:tdNavCount()};
+$("#nav").innerHTML=NAV.map(([k,i])=>{const l=L("n_"+k),on=view==k,p=TABS_P.includes(k);return(k=="trash"?'<div class="sep" role="separator"></div>':"")+`<button class="nav ${p?"tp":"ts"} ${on?"on":""}${k=="todo"?tdNavCls():""}" data-v="${k}" title="${l}"${on?' aria-current="page"':""}><span class="ic">${ico(i,18,k=="fav"&&on)}</span><span class="lbl">${l}</span>${p?`<span class="lbs">${L("ns_"+k)}</span>`:""}<span class="ct">${ct[k]||""}</span></button>`}).join("")+`<button class="nav nav-more ${TABS_P.includes(view)?"":"on"}" data-menu aria-haspopup="dialog" aria-label="${L("more")}"><span class="ic">${ico("more",18)}</span><span class="lbs">${L("more")}</span></button>`}
 function leave(){if(cur&&dirty&&!confirm(L("confDiscard")))return false;cur=null;dirty=false;return true}
 function go(v,f){if(!leave())return;view=v;flt=Object.assign({cat:"",tag:"",fav:0},f||{});sf=null;render();$("#v").scrollTo(0,0)}
 
@@ -145,7 +146,7 @@ const star=n=>`<button class="star ${n.fav?"on":""}" data-s="${n.id}" title="${L
 const card=n=>`<div class="card" data-o="${n.id}" tabindex="0" style="--cc:${cc(n.c)}"><div class="t"><span class="ttl">${esc(n.t)}</span>${star(n)}</div><p>${n.b.trim()?esc(plainTxt(n.b)):`<i>${L("noContent")}</i>`}</p><div class="meta"><span class="cat"><i class="dot"></i>${esc(dn(n.c))}</span>${n.prog?`<code>${esc(n.prog)}</code>`:""}${n.tags.slice(0,3).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}${n.tags.length>3?`<span class="tag">+${n.tags.length-3}</span>`:""}<span class="when">${ago(n.u)}</span></div></div>`;
 function listHTML(a){return a.length?`<div class="${layout=="grid"?"grid":"list"}">${a.map(card).join("")}</div>`:emptyHTML("inbox",L("emptyT"),L("emptyD"),bt("plus",L("newNote"),'data-qa="new"',"pri"))}
 function render(){persist();nav();const v=$("#v");if(cur)return editor(v);
-if(view=="dash")dashView(v);else if(["all","fav","recent"].includes(view))listView(v);else if(view=="cats")catsView(v);else if(view=="tags")tagsView(v);else if(view=="snip")snipView(v);else if(view=="trash")trashView(v);else if(view=="wlog")wlView(v);else settingsView(v)}
+if(view=="dash")dashView(v);else if(["all","fav","recent"].includes(view))listView(v);else if(view=="cats")catsView(v);else if(view=="tags")tagsView(v);else if(view=="snip")snipView(v);else if(view=="trash")trashView(v);else if(view=="wlog")wlView(v);else if(view=="todo")tdView(v);else settingsView(v)}
 const greet=()=>{const h=new Date().getHours();return L(h<11?"greetM":h<18?"greetA":"greetE")};
 const sCard=(i,n,l)=>`<div class="stat"><span class="sic">${ico(i,18)}</span><div><b>${n}</b><span class="sl">${l}</span></div></div>`;
 const qBtn=(k,i,t,d)=>`<button class="qb" data-qa="${k}"><span class="sic">${ico(i,18)}</span><span><b>${t}</b><small>${d}</small></span></button>`;
@@ -284,7 +285,7 @@ else if(g("#aiOk"))aiApply();
 else if(g("#aiRe")){if(aiJob)aiRun(aiJob)}
 else if(g("#aiCp")){if(aiJob)copyText(aiJob.res,L("copiedNote"))}
 else if(g("#ex"))exportJ();
-else if(g("#wp")){if(confirm(L("confWipe"))){notes=[];snips=[];trash=[];catStore=[];wlogs=[];chatMessages=[];cur=null;dirty=false;sf=null;render();flushSave().then(()=>saveChatHistory()).then(()=>db.imgClear()).then(()=>{WI={};WIL={}}).then(()=>toast(L("wiped"))).catch(()=>toast(L("saveErr"),1))}}
+else if(g("#wp")){if(confirm(L("confWipe"))){notes=[];snips=[];trash=[];catStore=[];wlogs=[];todos=[];chatMessages=[];cur=null;dirty=false;sf=null;render();flushSave().then(()=>saveChatHistory()).then(()=>db.imgClear()).then(()=>{WI={};WIL={}}).then(()=>toast(L("wiped"))).catch(()=>toast(L("saveErr"),1))}}
 else if(g("#et")){if(confirm(L("confEmptyTrash"))){trash=[];render()}}
 else if(g("#ca"))ask(L("addCat"),"",L("add"),v=>addCat(v));
 else if(g("#cn")){readForm();ask(L("addCat"),"",L("add"),v=>addCat(v,nm=>{cur.c=nm;markDirty()}))}
@@ -328,13 +329,13 @@ const meta=(k,v)=>{const p=window.NTM_DB.meta(k,v);if(v!==undefined)p.catch(()=>
 let saveQ=Promise.resolve();
 function persist(){if(!ready)return;clearTimeout(pt);pt=setTimeout(save,900)}
 function save(){if(!ready||!db)return saveQ;
-saveQ=saveQ.then(()=>Promise.all([db.sync("notes",notes),db.sync("snippets",snips),db.sync("trash",trash),db.sync("worklog",wlogs),db.meta("cats",catStore)])).catch(e=>{console.error(e);toast(L("saveErr"),1)});return saveQ}
+saveQ=saveQ.then(()=>Promise.all([db.sync("notes",notes),db.sync("snippets",snips),db.sync("trash",trash),db.sync("worklog",wlogs),db.sync("todos",todos),db.meta("cats",catStore)])).catch(e=>{console.error(e);toast(L("saveErr"),1)});return saveQ}
 function flushSave(){clearTimeout(pt);return save()}
 window.NTM_FLUSH=flushSave;
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&ready)flushSave()});
 async function init(){applyStatic();
 try{db=window.NTM_DB;
-notes=await db.all("notes");snips=await db.all("snippets");trash=await db.all("trash");wlogs=wlMig(await db.all("worklog"));
+notes=await db.all("notes");snips=await db.all("snippets");trash=await db.all("trash");wlogs=wlMig(await db.all("worklog"));todos=await db.all("todos");
 catStore=(await db.meta("cats"))||[];aiKey=(await db.meta("aiKey"))||"";aiModel=(await db.meta("aiModel"))||"";
 {const rl=await db.meta("lang"),rt=await db.meta("theme"),ry=await db.meta("layout");
 if(rl=="vi"||rl=="en"){if(rl!=LANG){LANG=rl;try{localStorage.setItem("ntm_lang",rl)}catch(e){}applyStatic()}}else meta("lang",LANG);
@@ -353,10 +354,10 @@ lastBackup=Number(await db.meta("backup"))||0;ready=true;notes.sort((a,b)=>b.u-a
 catch(e){console.error(e);render();toast(L("noIdb"),1)}}
 
 /* ---------- Export / Import ---------- */
-function exportJ(){const b=new Blob([JSON.stringify({app:"NoteToMe",v:2,notes,snippets:snips,trash,cats:catStore,worklog:wlogs},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="notetome-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);lastBackup=Date.now();meta("backup",lastBackup);toast(L("exported"))}
+function exportJ(){const b=new Blob([JSON.stringify({app:"NoteToMe",v:2,notes,snippets:snips,trash,cats:catStore,worklog:wlogs,todos},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="notetome-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);lastBackup=Date.now();meta("backup",lastBackup);toast(L("exported"))}
 function importJ(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!="NoteToMe"&&d.app!="NoteForLife")throw 0;
 const mg=(a,b)=>b.forEach(x=>{const i=a.findIndex(y=>y.id==x.id);if(i<0)a.push(x);else if((x.u||0)>(a[i].u||0))a[i]=x});
-mg(notes,d.notes||[]);mg(snips,d.snippets||[]);mg(trash,d.trash||[]);mg(wlogs,wlMig(d.worklog||[]));(d.cats||[]).forEach(c=>{if(!catStore.includes(c))catStore.push(c)});
+mg(notes,d.notes||[]);mg(snips,d.snippets||[]);mg(trash,d.trash||[]);mg(wlogs,wlMig(d.worklog||[]));mg(todos,d.todos||[]);(d.cats||[]).forEach(c=>{if(!catStore.includes(c))catStore.push(c)});
 cur=null;dirty=false;render();toast(L("imported"))}catch(e){toast(L("badFile"),1)}};r.readAsText(f)}
 /* ---------- AI (Gemini) ---------- */
 const GEM="https://generativelanguage.googleapis.com/v1beta/";
@@ -523,8 +524,8 @@ function aiSnMenu(i){const s=snips[i];if(!s)return;
 aiJob=null;aiShow(`<h3 class="ait">${AIC}${L("aiMenuT")}</h3><p class="status">${esc(s.n)} · ${esc(s.l)}</p><div class="row aim"><button class="btn ai" data-ia="snexp" data-id="${i}">${L("aiExp")}</button><button class="btn ai" data-ia="snfix" data-id="${i}">${L("aiFix")}</button><button class="btn ai" data-ia="sncmt" data-id="${i}">${L("aiCmt")}</button><button class="btn ai" data-ia="sntags" data-id="${i}">${L("aiTagsOnly")}</button></div><p class="aih">${L("aiConv")}</p><div class="row aim">${LANGS.filter(l=>l!=s.l).map(l=>`<button class="btn" data-ia="snconv" data-id="${i}" data-to="${esc(l)}">${esc(l)}</button>`).join("")}</div><div class="row"><span class="sp"></span><button class="btn" id="aiX">${L("aiCloseB")}</button></div>`)}
 /* ---------- Nhật ký công việc (Work Log) ---------- */
 let wlogs=[],wlT=null;const WL={d:""};
-Object.assign(I18N.vi,{n_wlog:"Nhật ký công việc",wlSub:"Chọn ngày bất kỳ để xem cả tuần chứa ngày đó. Mỗi ngày một ô, mỗi dòng một việc, tự lưu khi bạn gõ.",wlPh:"Hôm nay làm gì? Mỗi dòng một việc…",wlPrev:"Tuần trước",wlNext:"Tuần sau",wlPick:"Chọn ngày bất kỳ để xem cả tuần chứa ngày đó",wlToday:"Hôm nay",wlSaved:"Đã lưu",wlCnt:"{0} ngày có ghi",wlReport:"Sao chép",wlReported:"Đã sao chép báo cáo",wlRep:"BÁO CÁO CÔNG VIỆC",wlEmptyT:"Chưa có nhật ký trong kỳ này",wlEmptyD:"Chọn một ngày để bắt đầu ghi.",wlSum:"Tổng hợp",wlSumT:"Tổng hợp nhật ký",wlSumD:"Kỳ đang xem: {0}. Chọn kết quả bạn muốn AI tạo.",wlAud:"Người nghe (không bắt buộc, ví dụ: trưởng phòng)",wlSlide:"Nội dung slide",wlPrompt:"Prompt tạo slide",wlSlideH:"Nội dung slide (AI)",wlPromptH:"Prompt tạo slide (AI)",confWipe:"Xóa toàn bộ ghi chú, đoạn code, thùng rác, nhật ký công việc và lịch sử chat? Không thể hoàn tác."});
-Object.assign(I18N.en,{n_wlog:"Work Log",wlSub:"Pick any date to see its whole week. One box per day, one task per line, saved as you type.",wlPh:"What did you work on? One task per line…",wlPrev:"Previous week",wlNext:"Next week",wlPick:"Pick any date to see the whole week containing it",wlToday:"Today",wlSaved:"Saved",wlCnt:"{0} days logged",wlReport:"Copy",wlReported:"Report copied",wlRep:"WORK REPORT",wlEmptyT:"No log entries in this period",wlEmptyD:"Pick a date to start logging.",wlSum:"Summarize",wlSumT:"Summarize the log",wlSumD:"Current period: {0}. Choose what the AI should create.",wlAud:"Audience (optional, e.g. department head)",wlSlide:"Slide content",wlPrompt:"Prompt for someone else",wlSlideH:"Slide content (AI)",wlPromptH:"Slide-making prompt (AI)",confWipe:"Delete all notes, snippets, trash, work log, and chat history? This cannot be undone."});
+Object.assign(I18N.vi,{n_wlog:"Nhật ký công việc",wlSub:"Chọn ngày bất kỳ để xem cả tuần chứa ngày đó. Mỗi ngày một ô, mỗi dòng một việc, tự lưu khi bạn gõ.",wlPh:"Hôm nay làm gì? Mỗi dòng một việc…",wlPrev:"Tuần trước",wlNext:"Tuần sau",wlPick:"Chọn ngày bất kỳ để xem cả tuần chứa ngày đó",wlToday:"Hôm nay",wlSaved:"Đã lưu",wlCnt:"{0} ngày có ghi",wlReport:"Sao chép",wlReported:"Đã sao chép báo cáo",wlRep:"BÁO CÁO CÔNG VIỆC",wlEmptyT:"Chưa có nhật ký trong kỳ này",wlEmptyD:"Chọn một ngày để bắt đầu ghi.",wlSum:"Tổng hợp",wlSumT:"Tổng hợp nhật ký",wlSumD:"Kỳ đang xem: {0}. Chọn kết quả bạn muốn AI tạo.",wlAud:"Người nghe (không bắt buộc, ví dụ: trưởng phòng)",wlSlide:"Nội dung slide",wlPrompt:"Prompt tạo slide",wlSlideH:"Nội dung slide (AI)",wlPromptH:"Prompt tạo slide (AI)",confWipe:"Xóa toàn bộ ghi chú, đoạn code, thùng rác, nhật ký công việc, việc cần làm và lịch sử chat? Không thể hoàn tác."});
+Object.assign(I18N.en,{n_wlog:"Work Log",wlSub:"Pick any date to see its whole week. One box per day, one task per line, saved as you type.",wlPh:"What did you work on? One task per line…",wlPrev:"Previous week",wlNext:"Next week",wlPick:"Pick any date to see the whole week containing it",wlToday:"Today",wlSaved:"Saved",wlCnt:"{0} days logged",wlReport:"Copy",wlReported:"Report copied",wlRep:"WORK REPORT",wlEmptyT:"No log entries in this period",wlEmptyD:"Pick a date to start logging.",wlSum:"Summarize",wlSumT:"Summarize the log",wlSumD:"Current period: {0}. Choose what the AI should create.",wlAud:"Audience (optional, e.g. department head)",wlSlide:"Slide content",wlPrompt:"Prompt for someone else",wlSlideH:"Slide content (AI)",wlPromptH:"Slide-making prompt (AI)",confWipe:"Delete all notes, snippets, trash, work log, to-dos, and chat history? This cannot be undone."});
 const wp=n=>String(n).padStart(2,"0"),wy=d=>d.getFullYear()+"-"+wp(d.getMonth()+1)+"-"+wp(d.getDate()),wd=s=>new Date(s+"T00:00:00"),wfmt=s=>{const[y,m,d]=s.split("-");return d+"/"+m+"/"+y},wday=s=>wd(s).toLocaleDateString(LANG=="vi"?"vi-VN":"en-GB",{weekday:"long"}),wlGet=d=>wlogs.find(x=>x.d==d);
 function wlMig(a){const m={};a.forEach(x=>{if(x.c!==undefined){m[x.d]=x;return}const l="- "+x.t+(x.prog?" ("+x.prog+")":"")+(x.h?" – "+x.h+"h":"")+(x.n?"\n  "+x.n:""),o=m[x.d]||(m[x.d]={id:x.d,d:x.d,c:"",u:0});o.c+=(o.c?"\n":"")+l;o.u=Math.max(o.u,x.u||0)});return Object.values(m)}
 function wRange(){if(!WL.d)WL.d=wy(new Date());const t=wd(WL.d),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return[wy(a),wy(b)]}
@@ -611,6 +612,71 @@ function wcShot(){const v=$("#wcV");if(!v||!v.videoWidth)return;const c=document
 c.toBlob(b=>{if(b)wiAdd([new File([b],"camera.jpg",{type:"image/jpeg"})])},"image/jpeg",.92)}
 document.addEventListener("click",e=>{const t=e.target;if(t.closest("#wlCam"))wcOpen();else if(t.closest("[data-wcx]"))wcClose();else if(t.closest("[data-wcs]"))wcShot();else if(t.closest("[data-wcf]")){wcF=wcF=="user"?"environment":"user";wcStart()}});
 
+/* ---------- Việc cần làm (To-do): hạn chót + độ quan trọng, tab tự cảnh báo ---------- */
+Object.assign(I18N.vi,{n_todo:"Việc cần làm",ns_todo:"Việc",tdSub:"Mỗi việc có hạn chót và độ quan trọng. Việc càng quan trọng thì app cảnh báo càng sớm khi gần hết hạn.",tdTitlePh:"Việc cần làm là gì?",tdNotePh:"Ghi chú thêm (không bắt buộc)",tdDue:"Hạn chót",tdNoDueB:"Bỏ hạn",tdQ0:"Hôm nay",tdQ1:"Ngày mai",tdQ2:"3 ngày nữa",tdQ3:"Tuần sau",tdImp:"Quan trọng",tdI1:"Thấp",tdI2:"Vừa",tdI3:"Cao",tdI4:"Khẩn",tdAddB:"Thêm việc",tdSaveB:"Lưu thay đổi",tdActive:"Đang làm",tdDone:"Đã xong",tdClr:"Xóa việc đã xong",tdConfClr:"Xóa vĩnh viễn tất cả việc đã xong?",tdConfDel:"Xóa việc này?",tdAdded:"Đã thêm việc",tdSaved:"Đã lưu thay đổi",tdDeleted:"Đã xóa việc",tdNeedT:"Cần nhập nội dung việc",tdLv1:"Cần chú ý",tdLv2:"Sắp đến hạn",tdLv3:"Gấp",tdLv4:"Quá hạn",tdG4:"Quá hạn",tdG3:"Gấp, sắp hết hạn",tdG2:"Sắp đến hạn",tdG1:"Cần chú ý",tdG0:"Còn thời gian",tdGN:"Chưa đặt hạn",tdNoDue:"Không có hạn",tdIn:"còn {0}",tdOver:"quá hạn {0}",tdUd:"{0} ngày",tdUh:"{0} giờ",tdUm:"{0} phút",tdEmptyT:"Không có việc nào đang chờ",tdEmptyD:"Thêm việc đầu tiên ở khung phía trên.",tdDoneEmptyT:"Chưa có việc nào hoàn thành",tdDoneEmptyD:"Việc đã tick xong sẽ nằm ở đây.",tdSee:"Xem ngay",tdBarOver:"{0} việc quá hạn",tdBarHot:"{0} việc gấp",tdBarSoon:"{0} việc sắp đến hạn",tdAdd:"Thêm việc",tdEdit:"Sửa",tdDel:"Xóa",tdMark:"Đánh dấu đã xong",tdUnmark:"Bỏ đánh dấu xong"});
+Object.assign(I18N.en,{n_todo:"To-do",ns_todo:"To-do",tdSub:"Every task has a deadline and an importance. The more important a task is, the earlier the app warns you as it gets close.",tdTitlePh:"What needs to be done?",tdNotePh:"Extra notes (optional)",tdDue:"Deadline",tdNoDueB:"No deadline",tdQ0:"Today",tdQ1:"Tomorrow",tdQ2:"In 3 days",tdQ3:"Next week",tdImp:"Importance",tdI1:"Low",tdI2:"Medium",tdI3:"High",tdI4:"Critical",tdAddB:"Add task",tdSaveB:"Save changes",tdActive:"Open",tdDone:"Done",tdClr:"Delete finished",tdConfClr:"Permanently delete all finished tasks?",tdConfDel:"Delete this task?",tdAdded:"Task added",tdSaved:"Changes saved",tdDeleted:"Task deleted",tdNeedT:"Enter what needs to be done",tdLv1:"Heads up",tdLv2:"Due soon",tdLv3:"Urgent",tdLv4:"Overdue",tdG4:"Overdue",tdG3:"Urgent, almost due",tdG2:"Due soon",tdG1:"Heads up",tdG0:"Plenty of time",tdGN:"No deadline",tdNoDue:"No deadline",tdIn:"{0} left",tdOver:"overdue by {0}",tdUd:"{0}d",tdUh:"{0}h",tdUm:"{0}m",tdEmptyT:"Nothing waiting for you",tdEmptyD:"Add your first task in the box above.",tdDoneEmptyT:"No finished tasks yet",tdDoneEmptyD:"Tasks you tick off will appear here.",tdSee:"View now",tdBarOver:"{0} overdue",tdBarHot:"{0} urgent",tdBarSoon:"{0} due soon",tdAdd:"Add task",tdEdit:"Edit",tdDel:"Delete",tdMark:"Mark as done",tdUnmark:"Mark as not done"});
+let todos=[];const TD={f:"act",imp:2,edit:null};
+/* Cửa sổ cảnh báo (giờ) theo độ quan trọng: Thấp 24h, Vừa 48h, Cao 96h, Khẩn 168h trước hạn */
+const TD_W={1:24,2:48,3:96,4:168};
+/* Mức khẩn: 0 bình thường · 1 cần chú ý · 2 sắp đến hạn · 3 gấp · 4 quá hạn. Tự tính theo thời gian còn lại và độ quan trọng. */
+function tdLevel(t,now){if(t.done||!t.due)return 0;const due=new Date(t.due).getTime();if(isNaN(due))return 0;const rem=(due-(now||Date.now()))/36e5;
+if(rem<0)return 4;const W=TD_W[t.imp]||48;if(rem<=2||rem<=W*.25)return 3;if(rem<=W*.6)return 2;if(rem<=W)return 1;return 0}
+const tdDueMs=x=>{if(!x.due)return Infinity;const t=new Date(x.due).getTime();return isNaN(t)?Infinity:t};
+function tdAttn(){const now=Date.now();return todos.filter(x=>!x.done).map(x=>({x,l:tdLevel(x,now)})).filter(a=>a.l>0)}
+const tdMax=a=>a.reduce((m,y)=>Math.max(m,y.l),0);
+function tdNavCls(){const a=tdAttn(),lv=tdMax(a);return lv?" td-al td-l"+lv:""}
+function tdNavCount(){const a=tdAttn();return a.length||todos.filter(x=>!x.done).length||""}
+function tdSpan(ms){const m=Math.max(1,Math.floor(Math.abs(ms)/6e4)),h=Math.floor(m/60),d=Math.floor(h/24);
+if(d>=3)return L("tdUd",d);if(d>=1)return L("tdUd",d)+(h%24?" "+L("tdUh",h%24):"");if(h>=1)return L("tdUh",h)+(m%60?" "+L("tdUm",m%60):"");return L("tdUm",m)}
+const tdIso=d=>d.getFullYear()+"-"+wp(d.getMonth()+1)+"-"+wp(d.getDate())+"T"+wp(d.getHours())+":"+wp(d.getMinutes());
+function tdQ(k){const d=new Date();if(k==0){d.setHours(17,0,0,0);if(d<new Date())d.setHours(23,59,0,0)}else{d.setDate(d.getDate()+[0,1,3,7][k]);d.setHours(17,0,0,0)}return tdIso(d)}
+function tdFmt(due){const d=new Date(due);if(isNaN(d))return"";return d.toLocaleDateString(LANG=="vi"?"vi-VN":"en-GB",{weekday:"short"})+" "+wp(d.getDate())+"/"+wp(d.getMonth()+1)+" "+wp(d.getHours())+":"+wp(d.getMinutes())}
+function tdCard(x,l,now){const ms=tdDueMs(x),has=ms!==Infinity,imp=x.imp||2,ic=imp==1?"td-l0":imp==2?"td-lx":imp==3?"td-l2":"td-l3";
+const when=has&&!x.done?`<span class="tdw">${ms<now?L("tdOver",tdSpan(ms-now)):L("tdIn",tdSpan(ms-now))}</span>`:"";
+return`<div class="tdc td-l${l}${x.done?" done":""}" data-tid="${x.id}"><button type="button" class="tdchk" data-td-done="${x.id}" aria-pressed="${!!x.done}" aria-label="${L(x.done?"tdUnmark":"tdMark")}" title="${L(x.done?"tdUnmark":"tdMark")}">${ico("check",16)}</button><div class="tdb"><div class="tdt">${esc(x.t)}</div>${x.n?`<div class="tdn">${esc(x.n)}</div>`:""}<div class="tdm">${l?`<span class="tdlv">${L("tdLv"+l)}</span>`:""}${has?`<span class="tdd">${ico("cal",13)}${esc(tdFmt(x.due))}</span>`:`<span class="tdd mute">${L("tdNoDue")}</span>`}${when}<span class="tdtag ${ic}">${L("tdI"+imp)}</span></div></div><div class="tda"><button type="button" class="star" data-td-edit="${x.id}" aria-label="${L("tdEdit")}" title="${L("tdEdit")}">${ico("edit",16)}</button><button type="button" class="star" data-td-del="${x.id}" aria-label="${L("tdDel")}" title="${L("tdDel")}">${ico("trash",16)}</button></div></div>`}
+function tdPaint(){const lst=$("#tdList");if(!lst)return;const now=Date.now(),act=todos.filter(x=>!x.done).map(x=>({x,l:tdLevel(x,now)})),dn=todos.filter(x=>x.done).sort((p,q)=>(q.doneAt||0)-(p.doneAt||0));
+const fl=$("#tdFlt");if(fl)fl.innerHTML=`<button type="button" class="chip ${TD.f=="act"?"on":""}" data-td-f="act">${L("tdActive")}<span class="n">${act.length}</span></button><button type="button" class="chip ${TD.f=="done"?"on":""}" data-td-f="done">${L("tdDone")}<span class="n">${dn.length}</span></button>${TD.f=="done"&&dn.length?`<span class="sp"></span><button type="button" class="btn dng" id="tdClr">${ico("trash",15)}<span>${L("tdClr")}</span></button>`:""}`;
+if(TD.f=="done"){lst.innerHTML=dn.length?`<div class="tdl2">${dn.map(x=>tdCard(x,0,now)).join("")}</div>`:emptyHTML("check",L("tdDoneEmptyT"),L("tdDoneEmptyD"));return}
+if(!act.length){lst.innerHTML=emptyHTML("todo",L("tdEmptyT"),L("tdEmptyD"));return}
+const cmp=(p,q)=>(tdDueMs(p.x)-tdDueMs(q.x))||((q.x.imp||2)-(p.x.imp||2))||((p.x.c||0)-(q.x.c||0));
+const grp=g=>act.filter(a=>g==-1?tdDueMs(a.x)===Infinity:(tdDueMs(a.x)!==Infinity&&a.l==g)).sort(cmp);
+lst.innerHTML=[4,3,2,1,0,-1].map(g=>{const a=grp(g);if(!a.length)return"";return`<section class="tdg td-l${g>0?g:0}"><h2>${g>0?ico("alert",15):""}${L("tdG"+(g<0?"N":g))}<span class="n">${a.length}</span></h2><div class="tdl2">${a.map(y=>tdCard(y.x,y.l,now)).join("")}</div></section>`}).join("")}
+function tdView(v){TD.edit=null;TD.imp=2;
+v.innerHTML=head(L("n_todo"),L("tdSub"))+`<section class="tdf" id="tdForm"><input class="in tdin" id="tdT" maxlength="200" placeholder="${L("tdTitlePh")}" aria-label="${L("tdTitlePh")}" autocomplete="off" enterkeyhint="done"><div class="tdr"><label class="tdlb" for="tdD">${ico("cal",15)}${L("tdDue")}</label><input class="in" type="datetime-local" id="tdD"><button type="button" class="lnk" data-td-q="-1">${L("tdNoDueB")}</button></div><div class="tdr tdqs">${[0,1,2,3].map(k=>`<button type="button" class="chip" data-td-q="${k}">${L("tdQ"+k)}</button>`).join("")}</div><div class="tdr"><span class="tdlb">${ico("alert",15)}${L("tdImp")}</span><div class="seg tdsegi" id="tdImpSeg">${[[1,"td-l0"],[2,""],[3,"td-l2"],[4,"td-l3"]].map(([i,c])=>`<button type="button" data-td-imp="${i}" class="${c}">${L("tdI"+i)}</button>`).join("")}</div></div><textarea class="in" id="tdN" rows="2" placeholder="${L("tdNotePh")}" aria-label="${L("tdNotePh")}"></textarea><div class="row"><button type="button" class="btn pri" id="tdSave">${ico("plus",16)}<span>${L("tdAddB")}</span></button><button type="button" class="btn" id="tdCancel" hidden>${L("cancel")}</button></div></section><div class="bar" id="tdFlt"></div><div id="tdList"></div>`;
+tdImpPaint();tdPaint()}
+const tdImpPaint=()=>document.querySelectorAll("#tdImpSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.tdImp==TD.imp));
+function tdReset(){TD.edit=null;TD.imp=2;const f=$("#tdForm");if(!f)return;$("#tdT").value="";$("#tdD").value="";$("#tdN").value="";f.classList.remove("edit");$("#tdSave span").textContent=L("tdAddB");$("#tdCancel").hidden=true;tdImpPaint()}
+function tdSubmit(){const ti=$("#tdT");if(!ti)return;const t=ti.value.trim();if(!t){toast(L("tdNeedT"),1);ti.focus();return}
+const due=$("#tdD").value||"",n=$("#tdN").value.trim(),imp=TD.imp;
+if(TD.edit){const x=todos.find(a=>a.id==TD.edit);if(x)Object.assign(x,{t,n,due,imp,u:Date.now()});toast(L("tdSaved"))}
+else{todos.unshift({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,n,due,imp,done:0,c:Date.now(),u:Date.now()});toast(L("tdAdded"))}
+tdReset();persist();tdPaint();nav();tdSync()}
+function tdEdit(id){const x=todos.find(a=>a.id==id);if(!x||!$("#tdForm"))return;TD.edit=id;TD.imp=x.imp||2;$("#tdT").value=x.t;$("#tdD").value=x.due||"";$("#tdN").value=x.n||"";
+$("#tdForm").classList.add("edit");$("#tdSave span").textContent=L("tdSaveB");$("#tdCancel").hidden=false;tdImpPaint();$("#v").scrollTo({top:0,behavior:"smooth"});$("#tdT").focus()}
+function tdToggle(id){const x=todos.find(a=>a.id==id);if(!x)return;x.done=x.done?0:1;x.doneAt=x.done?Date.now():0;x.u=Date.now();persist();tdPaint();nav();tdSync()}
+function tdDel(id){if(!confirm(L("tdConfDel")))return;todos=todos.filter(a=>a.id!=id);if(TD.edit==id)tdReset();persist();tdPaint();nav();tdSync();toast(L("tdDeleted"))}
+/* Thanh cảnh báo toàn app + tiêu đề trang + huy hiệu icon */
+function tdBarSync(){const b=$("#tdBar");if(!b)return;const a=tdAttn(),lv=tdMax(a);
+if(lv<2||view=="todo"||cur){b.hidden=true;return}
+const c=g=>a.filter(y=>y.l==g).length,p=[];if(c(4))p.push(L("tdBarOver",c(4)));if(c(3))p.push(L("tdBarHot",c(3)));if(c(2))p.push(L("tdBarSoon",c(2)));
+b.className="tdbar td-l"+lv;b.hidden=false;b.innerHTML=`${ico("alert",18)}<span class="tdbt">${esc(p.join(" · "))}</span><span class="tdgo">${L("tdSee")}${ico("arrow",14)}</span>`}
+function tdMeta(){const n=tdAttn().length;document.title=(n?"("+n+") ":"")+"NoteToMe";try{if(navigator.setAppBadge){const r=n?navigator.setAppBadge(n):navigator.clearAppBadge();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function tdSync(){tdBarSync();tdMeta()}
+document.addEventListener("click",e=>{const t=e.target;let x;
+if(x=t.closest("[data-td-done]")){tdToggle(x.dataset.tdDone);return}
+if(x=t.closest("[data-td-edit]")){tdEdit(x.dataset.tdEdit);return}
+if(x=t.closest("[data-td-del]")){tdDel(x.dataset.tdDel);return}
+if(x=t.closest("[data-td-f]")){TD.f=x.dataset.tdF;tdPaint();return}
+if(x=t.closest("[data-td-imp]")){TD.imp=+x.dataset.tdImp;tdImpPaint();return}
+if(x=t.closest("[data-td-q]")){const d=$("#tdD"),k=+x.dataset.tdQ;if(d)d.value=k<0?"":tdQ(k);return}
+if(t.closest("#tdSave")){tdSubmit();return}
+if(t.closest("#tdCancel")){tdReset();return}
+if(t.closest("#tdClr")){if(confirm(L("tdConfClr"))){todos=todos.filter(a=>!a.done);persist();tdPaint();nav();tdSync()}}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="tdT"&&!e.isComposing){e.preventDefault();tdSubmit()}});
+/* Mức khẩn thay đổi theo thời gian → làm mới định kỳ */
+const tdTick=()=>{if(!ready)return;nav();tdSync();if(view=="todo"&&!cur)tdPaint()};
+setInterval(tdTick,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tdTick()});
+
 /* ---------- Giao diện mobile (kiểu app) ---------- */
 Object.assign(I18N.vi,{ns_dash:"Tổng quan",ns_wlog:"Nhật ký",ns_all:"Ghi chú",ns_snip:"Code",more:"Thêm",moreT:"Menu"});
 Object.assign(I18N.en,{ns_dash:"Home",ns_wlog:"Log",ns_all:"Notes",ns_snip:"Code",more:"More",moreT:"Menu"});
@@ -622,14 +688,14 @@ document.querySelectorAll(".wsd").forEach(b=>b.classList.toggle("on",b==x));docu
 c.scrollIntoView({behavior:"smooth",block:"start"})});
 /* Nút tròn thêm nhanh (FAB): đổi chức năng theo màn hình */
 function fabSync(){const f=$("#fab"),ap=$("#app");if(!f||!ap)return;let k="";
-if(!cur){if(["dash","all","fav","recent"].includes(view))k="new";else if(view=="snip"&&!sf)k="snip";else if(view=="cats")k="cat"}
-f.hidden=!k;f.dataset.k=k;const l=k=="new"?L("newNote"):k=="snip"?L("addSn"):k=="cat"?L("addCat"):"";f.setAttribute("aria-label",l);f.title=l;if(!f.firstChild)f.innerHTML=ico("plus",26);
+if(!cur){if(["dash","all","fav","recent"].includes(view))k="new";else if(view=="snip"&&!sf)k="snip";else if(view=="cats")k="cat";else if(view=="todo")k="todo"}
+f.hidden=!k;f.dataset.k=k;const l=k=="new"?L("newNote"):k=="snip"?L("addSn"):k=="cat"?L("addCat"):k=="todo"?L("tdAdd"):"";f.setAttribute("aria-label",l);f.title=l;if(!f.firstChild)f.innerHTML=ico("plus",26);
 ap.dataset.view=view;ap.classList.toggle("editing",!!cur)}
-{const _r=render;render=function(){const r=_r.apply(this,arguments);fabSync();return r}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);fabSync();tdSync();return r}}
 document.addEventListener("click",e=>{const f=e.target.closest("#fab");if(!f)return;const k=f.dataset.k;
-if(k=="new")newNote();else if(k=="snip"){sf={i:-1};render()}else if(k=="cat")ask(L("addCat"),"",L("add"),v=>addCat(v))});
+if(k=="new")newNote();else if(k=="snip"){sf={i:-1};render()}else if(k=="cat")ask(L("addCat"),"",L("add"),v=>addCat(v));else if(k=="todo"){const i=$("#tdT");if(i){$("#v").scrollTo({top:0,behavior:"smooth"});i.focus()}}});
 /* Menu "Thêm" dạng bảng trượt từ dưới lên */
-const SHEET_V=["fav","recent","cats","tags","trash","set"];
+const SHEET_V=["snip","fav","recent","cats","tags","trash","set"];
 function sheetOpen(){const s=$("#moreSheet");if(!s)return;
 const ct={fav:notes.filter(n=>n.fav).length,trash:trash.length,cats:cats().length,tags:allTags().length};
 $("#sheetGrid").innerHTML=SHEET_V.map(k=>{const i=NAV.find(x=>x[0]==k)[1];return`<button class="sg ${view==k?"on":""}" data-v="${k}"><span class="sic">${ico(i,20)}</span><span>${L("n_"+k)}</span>${ct[k]?`<small>${ct[k]}</small>`:""}</button>`}).join("");

@@ -8,7 +8,7 @@ import {
   setDoc, deleteDoc, writeBatch, query, where, onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-const STORES = ["notes", "snippets", "trash", "worklog", "chat", "meta"];
+const STORES = ["notes", "snippets", "trash", "worklog", "todos", "chat", "meta"];
 const ID_KEY = { meta: "k" };                       // các store khác dùng "id"
 const LEGACY_LOCAL = ["aiKey", "aiModel", "backup"];  // bản cũ lưu trong localStorage → tự chuyển lên Firestore
 const NET = new Set(["unavailable", "deadline-exceeded", "failed-precondition"]);
@@ -120,7 +120,7 @@ export function sync(store, arr) {
 
 /** Ghi đè toàn bộ dữ liệu: data = {notes, snippets, trash, worklog, chat, meta:{k:v}} */
 export async function replaceAll(data) {
-  for (const s of ["notes", "snippets", "trash", "worklog", "chat"]) await sync(s, data[s] || []);
+  for (const s of ["notes", "snippets", "trash", "worklog", "todos", "chat"]) await sync(s, data[s] || []);
   for (const [k, v] of Object.entries(data.meta || {})) await meta(k, v);
 }
 /** Xóa sạch dữ liệu của người dùng trên Firestore. */

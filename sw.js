@@ -1,5 +1,5 @@
 // Service worker: chỉ cache file của app + SDK Firebase. KHÔNG cache API ngoài (Firestore, Auth, Gemini…).
-const CACHE = "ntm-v3";
+const CACHE = "ntm-v4";
 const SHELL = [
   "./", "index.html", "offline.html", "css/style.css", "css/auth.css", "css/mobile.css",
   "js/main.js", "js/app.js", "js/auth.js", "js/db.js", "js/firebase.js", "js/firebase-config.js",

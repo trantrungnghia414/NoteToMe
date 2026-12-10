@@ -147,6 +147,30 @@ body{-webkit-tap-highlight-color:transparent}
   .wilbbar .btn span{display:none}
   .wilbbar .btn{width:42px;padding:0}
 
+  /* Tab "Việc cần làm" trên thanh tab dưới: icon đổi màu + huy hiệu số + nhấp nháy khi gần hạn */
+  .nav{position:relative}
+  .nav[data-v="todo"]:not(.td-al) .ic{color:var(--acc)}
+  .nav.td-al{background:none;box-shadow:none;animation:none;color:var(--tdc)}
+  .nav.td-al .ic{background:var(--tdb);color:#fff}
+  .nav.td-l3 .ic,.nav.td-l4 .ic{animation:tdPulseM 1.5s ease-in-out infinite}
+  .app .nav.td-al .ct{display:grid;place-items:center;position:absolute;top:2px;left:calc(50% + 8px);min-width:19px;height:19px;padding:0 5px;border:2px solid var(--tdb);border-radius:10px;background:var(--surf);color:var(--tdb);font-size:11px;font-weight:700;line-height:1}
+  .tdbar{padding:10px 14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));font-size:13.5px}
+  .tdbar .tdgo{padding:3px 9px;font-size:12.5px}
+
+  /* Việc cần làm */
+  .tdf{padding:14px;border-radius:16px}
+  .tdlb{min-width:0;width:100%}
+  .tdr #tdD{flex:1;min-width:0}
+  .tdsegi{display:flex;width:100%}
+  .tdsegi button{flex:1;justify-content:center}
+  .tdqs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-2px -2px 0;padding:2px}
+  .tdqs::-webkit-scrollbar{display:none}
+  .tdqs>*{flex:none}
+  .tdc{padding:12px 6px 12px 12px;border-radius:16px;gap:10px}
+  .tdt{font-size:16px}
+  .tdchk{width:32px;height:32px}
+  .tda{flex-direction:column}
+
   /* Hộp thoại → bảng trượt từ dưới lên */
   .dlg{align-items:flex-end;padding:0}
   .dlg>div{width:100%;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:sheetUp .26s var(--ease)}
@@ -198,4 +222,5 @@ body{-webkit-tap-highlight-color:transparent}
   body:has(.app.editing) .toast,body:has(.app.kb) .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 }
 
+@keyframes tdPulseM{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tdc) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
