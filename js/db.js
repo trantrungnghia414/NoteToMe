@@ -5,7 +5,7 @@
 import { fs, auth } from "./firebase.js";
 import {
   collection, doc, getDoc, getDocs, getDocFromCache, getDocsFromCache,
-  setDoc, deleteDoc, writeBatch, query, where
+  setDoc, deleteDoc, writeBatch, query, where, onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const STORES = ["notes", "snippets", "trash", "worklog", "chat", "meta"];
@@ -140,6 +140,11 @@ export async function imgWeek(wk) {
     catch (e) { if (NET.has(e.code)) snap = await getDocsFromCache(q); else throw e; }
   }
   return snap.docs.map(x => x.data());
+}
+/** Theo dõi ảnh của một tuần theo thời gian thực: máy khác thêm/xóa ảnh là máy này tự cập nhật. Trả về hàm hủy theo dõi. */
+export function imgWatch(wk, cb, onErr) {
+  const q = query(col("wlimg"), where("wk", "==", wk));
+  return onSnapshot(q, s => cb(s.docs.map(x => x.data())), onErr);
 }
 export const imgPut = it => queue(() => settle(setDoc(ref("wlimg", it.id), clean(it))));
 export const imgDel = id => queue(() => settle(deleteDoc(ref("wlimg", id))));

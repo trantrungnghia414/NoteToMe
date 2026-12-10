@@ -563,9 +563,9 @@ const wiPanel=()=>`<section class="wi" id="wlImgBox"><div class="wih"><b>${ico("
 function wiPaint(){const box=$("#wlImgs");if(!box)return;const a=(WI[wRange()[0]]||[]).slice().sort((x,y)=>x.u-y.u);
 box.innerHTML=a.map(i=>`<figure class="wit" data-wi="${i.id}"><img src="${i.d}" alt="" loading="lazy"><button type="button" class="witx" data-wix="${i.id}" aria-label="${L("wiDel")}" title="${L("wiDel")}">${ico("x",14)}</button></figure>`).join("");
 const c=$("#wlImgCnt");if(c)c.textContent=a.length?L("wiCount",a.length):""}
-async function wiLoad(){const wk=wRange()[0];wiPaint();if(WIL[wk])return;
-try{const a=await window.NTM_DB.imgWeek(wk);WIL[wk]=1;const mine=WI[wk]||[];WI[wk]=[...a,...mine.filter(x=>!a.some(y=>y.id==x.id))]}catch(e){console.error(e);toast(L("wiLoadErr"),1);return}
-if(view=="wlog"&&!cur&&wRange()[0]==wk)wiPaint()}
+let wiUnsub=null,wiWk="";
+function wiLoad(){const wk=wRange()[0];wiPaint();if(wiUnsub&&wiWk==wk)return;if(wiUnsub){wiUnsub();wiUnsub=null}wiWk=wk;
+try{wiUnsub=window.NTM_DB.imgWatch(wk,arr=>{WI[wk]=arr;if(view=="wlog"&&!cur&&wRange()[0]==wk)wiPaint()},e=>{console.error(e);toast(L("wiLoadErr"),1)})}catch(e){console.error(e);toast(L("wiLoadErr"),1)}}
 async function wiPack(file){const url=URL.createObjectURL(file);try{
 const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("bad"));i.src=url});
 let mx=1600,q=.82;for(let k=0;k<7;k++){const r=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*r)),h=Math.max(1,Math.round(im.naturalHeight*r)),c=document.createElement("canvas");c.width=w;c.height=h;
@@ -575,7 +575,7 @@ async function wiAdd(files){const fs=[...files].filter(f=>/^image\//.test(f.type
 for(const f of fs){let p;try{p=await wiPack(f)}catch(e){toast(L(e&&e.message=="big"?"wiBig":"wiBad"),1);continue}
 const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),wk,n:(f.name||"").slice(0,120),w:p.w,h:p.h,d:p.d,u:Date.now()};
 try{await window.NTM_DB.imgPut(it)}catch(e){console.error(e);toast(L("wiErr"),1);continue}
-(WI[wk]=WI[wk]||[]).push(it);n++}
+if(!(WI[wk]||[]).some(x=>x.id==it.id))(WI[wk]=WI[wk]||[]).push(it);n++}
 if(n){toast(L("wiAdded",n));if(view=="wlog"&&!cur&&wRange()[0]==wk)wiPaint()}}
 function wiClose(){const o=$("#wiLb");if(o)o.remove()}
 function wiOpen(id){const it=(WI[wRange()[0]]||[]).find(x=>x.id==id);if(!it)return;wiClose();const o=document.createElement("div");o.className="wilb";o.id="wiLb";
