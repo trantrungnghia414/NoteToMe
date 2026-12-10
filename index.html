@@ -6,17 +6,34 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
-<meta name="description" content="NoteToMe – ghi chú cá nhân cho dân IT: ghi chú Markdown, đoạn code, nhật ký công việc và trợ lý AI. Dữ liệu lưu ngay trong trình duyệt.">
+<meta name="description" content="NoteToMe – ghi chú cá nhân cho dân IT: ghi chú Markdown, đoạn code, nhật ký công việc và trợ lý AI. Đồng bộ theo tài khoản, dùng được cả khi offline.">
 <title>NoteToMe</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f5bea'/%3E%3Cpath d='M8 17V7l8 10V7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="NoteToMe">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NoteToMe">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NoteToMe">
+<meta property="og:title" content="NoteToMe – ghi chú cá nhân cho dân IT">
+<meta property="og:description" content="Ghi chú Markdown, đoạn code, nhật ký công việc và trợ lý AI.">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px system-ui">NoteToMe cần bật JavaScript để hoạt động. / NoteToMe needs JavaScript to run.</p></noscript>
-<div class="app" id="app">
+<div class="boot" id="boot" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="bootTxt">Đang tải…</span></div>
+<section class="auth" id="auth" hidden aria-label="Đăng nhập / Sign in"></section>
+<div class="app" id="app" hidden>
  <aside class="side">
   <div class="logo"><span data-ic="logo" data-sz="28"></span><span class="nm">NoteToMe</span></div>
   <nav id="nav" aria-label="NoteToMe"></nav>
@@ -31,6 +48,7 @@
    <button class="btn pri" data-it="newNote" id="nw"><span data-ic="plus" data-sz="16"></span><span class="hide-s" data-i="newNote">Ghi chú mới</span></button>
    <button class="btn ib tip" data-tip="" data-it="lang" id="lg" style="font-size:12px;font-weight:600"></button>
    <button class="btn ib tip" data-tip="" data-it="theme" id="th"><span data-ic="theme"></span></button>
+   <button class="btn ib tip" data-tip="" data-it="logout" id="lo" aria-label="Sign out"><span data-ic="logout"></span></button>
   </header>
   <main class="view" id="v"></main>
  </div>
@@ -79,6 +97,13 @@
 </div>
 
 <div class="toast" id="ts" role="status" aria-live="polite"></div>
-<script src="js/app.js"></script>
+<script type="module" src="js/main.js"></script>
+<script>
+/* Nếu SDK/ứng dụng không tải được (mất mạng lần đầu) thì báo thay vì quay mãi */
+setTimeout(function(){var b=document.getElementById("boot");if(!b)return;
+ b.innerHTML='<span>Không tải được ứng dụng. Kiểm tra mạng rồi thử lại.<br>Could not load the app. Check your connection.</span><button class="btn pri" onclick="location.reload()">Tải lại / Reload</button>'},15000);
+if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))
+ addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
 </body>
 </html>

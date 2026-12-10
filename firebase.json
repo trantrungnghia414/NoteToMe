@@ -1,0 +1,23 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "site": "notetome",
+    "public": ".",
+    "ignore": [
+      "firebase.json", "**/.*", "**/node_modules/**", "firestore.*",
+      "*.md", "*.zip", "package*.json", "docs/**"
+    ],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]},
+      { "source": "/", "headers": [ { "key": "X-Frame-Options", "value": "DENY" } ] },
+      { "source": "**/*.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" } ] },
+      { "source": "/sw.js", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "**/*.@(js|css|html|webmanifest)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "/icons/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ] }
+    ]
+  }
+}

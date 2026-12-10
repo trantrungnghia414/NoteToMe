@@ -1,0 +1,47 @@
+/* NoteToMe — auth.css: màn hình đăng nhập, splash, trạng thái tải. Dùng token của style.css. */
+#app[hidden],#auth[hidden],.boot[hidden]{display:none!important}
+
+.boot{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);z-index:100;text-align:center;padding:24px;color:var(--mute);font-size:14px}
+.boot .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:ntmspin .8s linear infinite}
+.boot .btn{margin-top:4px}
+@keyframes ntmspin{to{transform:rotate(360deg)}}
+
+.auth{position:fixed;inset:0;z-index:90;overflow-y:auto;display:grid;place-items:center;padding:24px 16px;
+  padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(900px 480px at 50% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),
+    var(--bg)}
+.auth-card{width:min(400px,100%);background:var(--surf);border:1px solid var(--line);border-radius:var(--r-xl);
+  box-shadow:var(--sh-2);padding:28px 26px 22px;animation:popIn .25s var(--ease)}
+.auth-brand{text-align:center;margin-bottom:20px}
+.auth-brand svg{color:var(--acc);margin-bottom:10px}
+.auth-brand h1{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.auth-brand p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
+
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surf2);border-radius:var(--r);margin-bottom:14px}
+.auth-tabs button{height:32px;border:0;border-radius:var(--r-sm);background:none;color:var(--mute);font-size:13.5px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
+.auth-tabs button[aria-selected="true"]{background:var(--surf);color:var(--tx);box-shadow:var(--sh-1)}
+.auth-tabs button:focus-visible,.auth-google:focus-visible,.auth-link:focus-visible{outline:0;box-shadow:var(--ring)}
+
+.auth-google{width:100%;height:40px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);
+  background:var(--surf);border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;box-shadow:var(--sh-1);transition:background .12s,border-color .12s}
+.auth-google:hover:not(:disabled){background:var(--surf2);border-color:var(--line2)}
+.auth-or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+#a-form{display:flex;flex-direction:column;gap:12px}
+#a-form label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:var(--tx2)}
+#a-form .in{height:40px;font-size:14px;width:100%}
+.auth-submit{height:40px!important;font-size:14px!important;margin-top:2px}
+.auth-link{align-self:center;border:0;background:none;color:var(--acc);font-size:13px;cursor:pointer;padding:4px 8px;border-radius:var(--r-sm)}
+.auth-link:hover{text-decoration:underline}
+.auth button:disabled,.auth input:disabled{opacity:.6;cursor:progress}
+
+.auth-msg{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:var(--r);border:1px solid transparent}
+.auth-msg.err{background:var(--warn-s);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.auth-msg.warn{background:var(--surf2);color:var(--tx2);border-color:var(--line)}
+.auth-msg.ok{background:var(--ok-s);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.auth>.auth-card>.auth-msg{margin-bottom:14px}
+.auth-foot{margin:16px 0 0;text-align:center;color:var(--mute);font-size:12px;line-height:1.5}
+
+@media (prefers-reduced-motion:reduce){.auth-card,.boot .spin{animation:none}}
