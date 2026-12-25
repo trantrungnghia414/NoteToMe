@@ -115,7 +115,7 @@ body{-webkit-tap-highlight-color:transparent}
   .wlbar>.wlmode button{flex:1;justify-content:center}
   .wlbar>.status{flex:1 0 100%;order:1;text-align:center}
   .wlbar>.sp{display:none}
-  .wlbar>.btn:nth-last-child(-n+2){order:2;flex:1}
+  .wlbar>.btn[data-wl="report"],.wlbar>.btn[data-wl="print"],.wlbar>.btn[data-wl="sum"]{order:2;flex:1}
   .wlbar>.in{flex:1;min-width:0}
   .wlbar>.btn[data-wl="today"]{width:42px;padding:0}
   .wlbar>.btn[data-wl="today"] span{display:none}
@@ -175,6 +175,9 @@ body{-webkit-tap-highlight-color:transparent}
   .dpanel{padding:14px;border-radius:16px}
   .dlog-in .in,.dlog-in .btn{height:42px}
   .tda{flex-direction:column}
+  .tdsnz .chip{height:30px}
+  .lbmeta .lbday{width:100%}
+  .prog-sel{max-width:none;height:36px}
 
   /* Hộp thoại → bảng trượt từ dưới lên */
   .dlg{align-items:flex-end;padding:0}

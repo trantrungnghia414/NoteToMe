@@ -127,6 +127,7 @@ export async function replaceAll(data) {
 export async function clearAll() {
   for (const s of STORES) await sync(s, []);
   await imgClear();
+  await nimgClear();
   Object.keys(localStorage).filter(k => k.startsWith(`ntm:${uid()}:`)).forEach(k => localStorage.removeItem(k));
 }
 
@@ -150,6 +151,24 @@ export const imgPut = it => queue(() => settle(setDoc(ref("wlimg", it.id), clean
 export const imgDel = id => queue(() => settle(deleteDoc(ref("wlimg", id))));
 export async function imgClear() {
   const snap = await readCol("wlimg");
+  await queue(() => commit(snap.docs.map(x => ({ ref: x.ref, del: true }))));
+}
+
+/* ---------------- ảnh trong ghi chú: mỗi ảnh một document, gắn theo id ghi chú (nid) ---------------- */
+export async function nimgList(nid) {
+  const q = query(col("ntimg"), where("nid", "==", String(nid)));
+  let snap;
+  if (!navigator.onLine) snap = await getDocsFromCache(q);
+  else {
+    try { snap = await getDocs(q); }
+    catch (e) { if (NET.has(e.code)) snap = await getDocsFromCache(q); else throw e; }
+  }
+  return snap.docs.map(x => x.data());
+}
+export const nimgPut = it => queue(() => settle(setDoc(ref("ntimg", it.id), clean(it))));
+export const nimgDel = id => queue(() => settle(deleteDoc(ref("ntimg", id))));
+export async function nimgClear() {
+  const snap = await readCol("ntimg");
   await queue(() => commit(snap.docs.map(x => ({ ref: x.ref, del: true }))));
 }
 

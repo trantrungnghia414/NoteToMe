@@ -1,9 +1,9 @@
 // Service worker: chỉ cache file của app + SDK Firebase. KHÔNG cache API ngoài (Firestore, Auth, Gemini…).
-const CACHE = "ntm-v5";
+const CACHE = "ntm-v6";
 const SHELL = [
   "./", "index.html", "offline.html", "css/style.css", "css/auth.css", "css/mobile.css",
   "js/main.js", "js/app.js", "js/auth.js", "js/db.js", "js/firebase.js", "js/firebase-config.js",
-  "manifest.webmanifest", "favicon.svg?v=2", "icons/icon-192-v2.png", "icons/icon-512-v2.png",
+  "manifest.webmanifest", "icons/favicon-64.png", "icons/icon-192-v2.png", "icons/icon-512-v2.png",
   "icons/icon-maskable-512-v2.png", "icons/apple-touch-icon-v2.png"
 ];
 
